@@ -86,7 +86,7 @@ def extract_verified_archive(data, expected_digest, destination):
 
 def latest_release():
     request = urllib.request.Request(
-        API_URL, headers={"Accept": "application/vnd.github+json", "User-Agent": "Astrub-Companion-Updater/1.2.4"}
+        API_URL, headers={"Accept": "application/vnd.github+json", "User-Agent": "Astrub-Companion-Updater/1.2.5"}
     )
     with urllib.request.urlopen(request, timeout=15) as response:
         return json.load(response)

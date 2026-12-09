@@ -2,13 +2,13 @@
 
 $installDir = Join-Path $env:ProgramData 'Astrub Companion'
 $versionFile = Join-Path $installDir 'version'
-$currentVersion = [version]'1.2.4'
+$currentVersion = [version]'1.2.5'
 if (Test-Path $versionFile) {
     try { $currentVersion = [version](Get-Content $versionFile -Raw).Trim().TrimStart('v') } catch {}
 }
 
 try {
-    $headers = @{ Accept = 'application/vnd.github+json'; 'User-Agent' = 'Astrub-Companion-Updater/1.2.4' }
+    $headers = @{ Accept = 'application/vnd.github+json'; 'User-Agent' = 'Astrub-Companion-Updater/1.2.5' }
     $release = Invoke-RestMethod -Uri 'https://api.github.com/repos/AstrubNET/astrub-companion/releases/latest' -Headers $headers -TimeoutSec 15
     if ($release.draft -or $release.prerelease) { exit }
     $tag = [string]$release.tag_name

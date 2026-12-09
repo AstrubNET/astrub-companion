@@ -36,7 +36,16 @@ jobs:
       - shell: powershell
         run: |
           Copy-Item dist/AstrubCompanion.exe windows/AstrubCompanion.exe
-          Compress-Archive -Path windows/*,LICENSE,README.md,PRIVACY.md,SECURITY.md,ARCHITECTURE.md,FAQ.md -DestinationPath Astrub-Companion-Windows.zip
+          Remove-Item windows/__pycache__ -Recurse -Force -ErrorAction SilentlyContinue
+          Compress-Archive -Path windows,LICENSE,README.md,PRIVACY.md,SECURITY.md,ARCHITECTURE.md,FAQ.md -DestinationPath Astrub-Companion-Windows.zip
+          Add-Type -AssemblyName System.IO.Compression.FileSystem
+          $archive = [System.IO.Compression.ZipFile]::OpenRead((Resolve-Path Astrub-Companion-Windows.zip))
+          try {
+            $entries = @($archive.Entries | ForEach-Object { $_.FullName.Replace('\', '/') })
+            foreach ($required in @('windows/Installer.ps1', 'windows/RechercherUneMiseAJour.ps1', 'windows/AstrubCompanion.exe')) {
+              if ($entries -notcontains $required) { throw "Archive Windows incomplète : $required" }
+            }
+          } finally { $archive.Dispose() }
       - uses: actions/upload-artifact@v6
         with:
           name: windows

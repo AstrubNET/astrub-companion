@@ -1,5 +1,10 @@
 # Historique
 
+## 1.2.5
+
+- archive Windows corrigée avec son dossier `windows`, attendu par l'installation guidée ;
+- vérification du contenu des archives Windows avant publication.
+
 ## 1.2.4
 
 - recherche de mises à jour toutes les heures sur macOS et Windows ;

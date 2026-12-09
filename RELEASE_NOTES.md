@@ -8,6 +8,9 @@ de téléchargement. Le système demande l'autorisation administrateur requise.
 L'installation de mise à jour conserve le serveur, l'identifiant d'installation et les
 autres réglages du Companion. La collecte HDV Dofus 3.8 ajoutée en 1.2.3 reste active.
 
+Cette version corrige la structure de l'archive Windows pour que l'installation directe
+depuis la version 1.2.4 retrouve bien l'installateur et l'exécutable.
+
 ## Installation
 
 Téléchargez l'archive de votre système, décompressez-la et relancez l'installateur.

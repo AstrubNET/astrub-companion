@@ -1,7 +1,7 @@
 #!/bin/bash
 set -euo pipefail
 
-CURRENT_VERSION="1.2.4"
+CURRENT_VERSION="1.2.5"
 VERSION_FILE="/Library/Application Support/Astrub Companion/version"
 [[ -r "$VERSION_FILE" ]] && CURRENT_VERSION="$(tr -d '[:space:]' < "$VERSION_FILE")"
 PYTHON_BIN="${1:-$(command -v python3 || true)}"

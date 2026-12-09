@@ -41,7 +41,7 @@ mkdir -p "$INSTALL_DIR"
 install -m 755 "$SOURCE_DIR/astrub_companion.py" "$INSTALL_DIR/astrub_companion.py"
 install -m 755 "$SOURCE_DIR/RechercherUneMiseAJour.command" "$INSTALL_DIR/RechercherUneMiseAJour.command"
 install -m 644 "$SOURCE_DIR/release_update.py" "$INSTALL_DIR/release_update.py"
-printf '%s\n' '1.2.4' > "$INSTALL_DIR/version"
+printf '%s\n' '1.2.5' > "$INSTALL_DIR/version"
 /usr/bin/sed "s|__PYTHON3__|$PYTHON_BIN|g" "$SOURCE_DIR/net.astrub.companion.plist" > "$PLIST"
 /usr/bin/sed "s|__PYTHON3__|$PYTHON_BIN|g" "$SOURCE_DIR/net.astrub.companion.update.plist" > "$UPDATE_PLIST"
 
