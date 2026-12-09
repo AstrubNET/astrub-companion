@@ -260,7 +260,7 @@ def decode_market_view(payload: bytes, item_field: int, details_field: int, deta
                 continue
             detail_fields = protobuf_fields(details)
             inner = {n: value for n, w, value in detail_fields if w == 0}
-            if inner.get(detail_item_field) != item_id:
+            if detail_item_field is not None and inner.get(detail_item_field) != item_id:
                 continue
             prices = []
             for n, w, value in detail_fields:
@@ -287,6 +287,12 @@ def decode_jzn_market_view(payload: bytes):
 
 def decode_jzs_market_view(payload: bytes):
     return decode_market_view(payload, item_field=3, details_field=1, detail_item_field=1, price_field=2)
+
+
+def decode_kjo_market_view(payload: bytes):
+    # Dofus 3.8 puts the requested catalog item in field 3. Field 1 of each
+    # detail is a different identifier, so it must not be compared to item_id.
+    return decode_market_view(payload, item_field=3, details_field=2, detail_item_field=None, price_field=2)
 
 
 class Queue:
@@ -393,10 +399,10 @@ class Companion:
             if now - purchase["created_at"] <= self.config.get("purchase_ttl_seconds", 20)
         }
         values = varint_map(payload)
-        if direction == "out" and message_type in {"keh", "kde", "kcy"}:
+        if direction == "out" and message_type in {"keh", "kde", "kcy", "kin"}:
             # keh annonce une sélection potentielle. Dès que l'utilisateur
             # change d'objet, l'ancienne association ne doit plus être utilisée.
-            if message_type in {"keh", "kcy"}:
+            if message_type in {"keh", "kcy", "kin"}:
                 item_id = values.get(1)
                 requests_prices = values.get(2) == 1
             else:
@@ -413,8 +419,9 @@ class Companion:
             if requests_prices:
                 self.pending_market_views[item_id] = now
             return
-        if direction == "in" and message_type in {"kbt", "jzn", "jzs"}:
-            decoder = {"kbt": decode_kbt_market_view, "jzn": decode_jzn_market_view, "jzs": decode_jzs_market_view}[message_type]
+        if direction == "in" and message_type in {"kbt", "jzn", "jzs", "kjo"}:
+            decoder = {"kbt": decode_kbt_market_view, "jzn": decode_jzn_market_view,
+                       "jzs": decode_jzs_market_view, "kjo": decode_kjo_market_view}[message_type]
             item_id, offers = decoder(payload)
             requested_at = self.pending_market_views.get(item_id)
             if item_id is None or offers is None or requested_at is None:
@@ -604,7 +611,7 @@ class Companion:
                 method="POST",
                 headers={
                     "Content-Type": "application/json",
-                    "User-Agent": "Astrub-Companion-macOS/1.2.1",
+                    "User-Agent": "Astrub-Companion-macOS/1.2.3",
                 },
             )
             try:

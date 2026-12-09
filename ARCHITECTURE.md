@@ -6,7 +6,7 @@ Sur macOS, `launchd` exécute le collecteur et `tcpdump` lui transmet en mémoir
 
 | Usage | Séquence exigée |
 |---|---|
-| Consultation par lot | `keh`, `kde` ou `kcy` demandant les prix, puis réponse détaillée `kbt`, `jzn` ou `jzs` du même objet |
+| Consultation par lot | `keh`, `kde`, `kcy` ou `kin` demandant les prix, puis réponse détaillée `kbt`, `jzn`, `jzs` ou `kjo` du même objet |
 | Achat par lot | `keh`, `kbm`, confirmation `kgp`, ajout inventaire `iua` |
 | Mise en vente par lot | `keh`, `kbz`, puis `kge` |
 | Modification | confirmation serveur `kes` contenant objet, prix et quantité |
@@ -15,10 +15,10 @@ Le programme n'ouvre aucune connexion vers les serveurs Ankama. Sa seule connexi
 
 Les identifiants techniques d'offre utilisés pour corréler localement une vente ou un achat sont supprimés avant la mise en file et ne sont jamais transmis à Astrub.net.
 
-## Minimum des consultations HDV (1.2.2)
+## Minimum des consultations HDV (1.2.3)
 
-Les réponses `jzn`, `kbt` et `jzs` peuvent contenir plusieurs variantes du même équipement.
-Le collecteur parcourt toutes les entrées dont l’identifiant correspond à l’objet demandé,
+Les réponses `jzn`, `kbt`, `jzs` et `kjo` peuvent contenir plusieurs variantes du même équipement.
+Le collecteur parcourt les variantes de l'objet demandé dans la réponse,
 puis retient séparément le plus petit prix strictement positif pour chaque lot ×1, ×10,
 ×100 et ×1000. Le montant transmis est le prix total du lot, sans division par sa quantité.
 Les lots absents ou à zéro ne sont pas transmis. Une réponse tronquée n’est pas publiée.
@@ -27,6 +27,12 @@ de demande de prix dans le deuxième ; `jzs` porte les variantes dans son premie
 l'identifiant d'objet dans le troisième et les prix par lot dans le deuxième champ de
 chaque variante. La réponse n'est retenue que si la demande de prix correspondante a été
 observée pour le même objet.
+
+Depuis Dofus 3.8, `kin` porte l'identifiant d'objet en champ 1 et le drapeau de demande
+de prix en champ 2. La réponse `kjo` porte l'identifiant d'objet en champ 3, les variantes
+en champ 2 et les prix des lots en champ 2 de chaque variante. Le champ 1 d'une variante
+est un identifiant différent de celui de l'objet demandé : seul le champ 3 extérieur est
+comparé à la demande. Les prix à zéro ne signalent aucun lot disponible.
 
 Les événements d’achat, de mise en vente et de modification conservent leur fonctionnement
 1.2.0 : ils décrivent une transaction, et ne constituent pas un relevé exhaustif du marché.

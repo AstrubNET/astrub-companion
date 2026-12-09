@@ -1,5 +1,12 @@
 # Historique
 
+## 1.2.3
+
+- compatibilité Dofus 3.8 avec les demandes de prix `kin` et les réponses HDV `kjo` ;
+- prix minimum de chaque lot disponible, avec vérification de l'objet demandé ;
+- tests macOS et Windows basés sur une capture de Teintures (dont l'objet 1688) ;
+- compatibilité conservée avec les consultations HDV des versions précédentes.
+
 ## 1.2.2
 
 - compatibilité Dofus 3.7 avec les consultations `kcy` et réponses de prix `jzs` ;
