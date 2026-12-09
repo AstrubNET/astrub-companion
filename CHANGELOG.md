@@ -1,5 +1,12 @@
 # Historique
 
+## 1.2.4
+
+- recherche de mises à jour toutes les heures sur macOS et Windows ;
+- téléchargement et installation guidée après confirmation, sans ouvrir la page GitHub ;
+- empreinte SHA-256 des archives vérifiée avant installation ;
+- conservation de la configuration et de l'identifiant d'installation lors des mises à jour.
+
 ## 1.2.3
 
 - compatibilité Dofus 3.8 avec les demandes de prix `kin` et les réponses HDV `kjo` ;

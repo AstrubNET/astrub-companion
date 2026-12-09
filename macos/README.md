@@ -25,7 +25,7 @@ Les fichiers sont installés dans `/Library/Application Support/Astrub Companion
 
 ## Mises à jour
 
-Un agent utilisateur vérifie GitHub au démarrage de la session puis toutes les six heures. Si une version stable plus récente existe, macOS affiche une notification avec un bouton ouvrant la release officielle. Le programme ne remplace jamais silencieusement un composant exécuté avec des privilèges élevés.
+Un agent utilisateur vérifie GitHub au démarrage de la session puis toutes les heures. Si une version stable plus récente existe, macOS demande confirmation, télécharge l'archive officielle, vérifie son empreinte SHA-256 puis demande l'autorisation administrateur pour installer la mise à jour. La configuration existante est conservée.
 
 ## Gatekeeper
 

@@ -1,8 +1,11 @@
-﻿$ErrorActionPreference = 'Stop'
+﻿param([switch]$Update)
+$ErrorActionPreference = 'Stop'
 
 if (-not ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) {
-    Start-Process powershell.exe -Verb RunAs -ArgumentList @('-NoProfile','-ExecutionPolicy','Bypass','-File',('"' + $PSCommandPath + '"'))
-    exit
+    $arguments = '-NoProfile -ExecutionPolicy Bypass -File "' + $PSCommandPath + '"'
+    if ($Update) { $arguments += ' -Update' }
+    $elevated = Start-Process powershell.exe -Verb RunAs -ArgumentList $arguments -Wait -PassThru
+    exit $elevated.ExitCode
 }
 
 Add-Type -AssemblyName System.Windows.Forms
@@ -41,6 +44,7 @@ if (-not (Test-Path $npcap)) {
     }
 }
 
+if (-not $Update) {
 try {
     $response = Invoke-RestMethod -Uri 'https://www.astrub.net/api/companion/servers.php' -TimeoutSec 15
     $servers = @($response.servers)
@@ -95,19 +99,38 @@ $form.AcceptButton = $install
 
 if ($form.ShowDialog() -ne 'OK') { exit }
 $selected = $servers[$combo.SelectedIndex]
+}
 
 $installDir = Join-Path $env:ProgramData 'Astrub Companion'
+$configPath = Join-Path $installDir 'config.json'
+if ($Update -and -not (Test-Path $configPath)) {
+    Show-Error 'Configuration existante introuvable. Relance l’installation complète.'
+    exit 1
+}
+$oldUpdateTask = Get-ScheduledTask -TaskName 'Astrub Companion Update' -ErrorAction SilentlyContinue
+$oldCompanionTask = Get-ScheduledTask -TaskName 'Astrub Companion' -ErrorAction SilentlyContinue
+if ($oldCompanionTask) {
+    Stop-ScheduledTask -TaskName 'Astrub Companion' -ErrorAction SilentlyContinue
+    for ($attempt = 0; $attempt -lt 20; $attempt++) {
+        if ((Get-ScheduledTask -TaskName 'Astrub Companion').State -ne 'Running') { break }
+        Start-Sleep -Milliseconds 500
+    }
+    if ((Get-ScheduledTask -TaskName 'Astrub Companion').State -eq 'Running') {
+        Show-Error 'Impossible d’arrêter le collecteur avant la mise à jour.'
+        exit 1
+    }
+}
 New-Item -ItemType Directory -Force -Path $installDir | Out-Null
 Copy-Item (Join-Path $PSScriptRoot 'astrub_companion.py') (Join-Path $installDir 'astrub_companion.py') -Force
 Copy-Item (Join-Path $PSScriptRoot 'RechercherUneMiseAJour.ps1') (Join-Path $installDir 'RechercherUneMiseAJour.ps1') -Force
-[System.IO.File]::WriteAllText((Join-Path $installDir 'version'), "1.2.3`r`n", (New-Object System.Text.UTF8Encoding($false)))
+[System.IO.File]::WriteAllText((Join-Path $installDir 'version'), "1.2.4`r`n", (New-Object System.Text.UTF8Encoding($false)))
 
 $sourceExe = Join-Path $PSScriptRoot 'AstrubCompanion.exe'
 $targetExe = Join-Path $installDir 'AstrubCompanion.exe'
 $usingExe = Test-Path $sourceExe
 if ($usingExe) { Copy-Item $sourceExe $targetExe -Force }
 
-$configPath = Join-Path $installDir 'config.json'
+if (-not $Update) {
 $deviceId = [guid]::NewGuid().ToString()
 if (Test-Path $configPath) {
     try {
@@ -127,6 +150,7 @@ $config = [ordered]@{
 }
 $utf8NoBom = New-Object System.Text.UTF8Encoding($false)
 [System.IO.File]::WriteAllText($configPath, ($config | ConvertTo-Json), $utf8NoBom)
+}
 
 if ($usingExe) {
     $action = New-ScheduledTaskAction -Execute $targetExe -Argument ('--config "' + $configPath + '"')
@@ -146,9 +170,13 @@ Register-ScheduledTask -TaskName 'Astrub Companion' -Action $action -Trigger $tr
 Start-ScheduledTask -TaskName 'Astrub Companion'
 
 $updateAction = New-ScheduledTaskAction -Execute 'powershell.exe' -Argument ('-NoProfile -ExecutionPolicy Bypass -File "' + (Join-Path $installDir 'RechercherUneMiseAJour.ps1') + '"')
-$updateTriggers = @((New-ScheduledTaskTrigger -AtLogOn), (New-ScheduledTaskTrigger -Daily -At '12:00'))
-$updatePrincipal = New-ScheduledTaskPrincipal -UserId ([Security.Principal.WindowsIdentity]::GetCurrent().Name) -LogonType Interactive -RunLevel Limited
+$updateTriggers = @((New-ScheduledTaskTrigger -AtLogOn), (New-ScheduledTaskTrigger -Once -At (Get-Date).AddHours(1) -RepetitionInterval (New-TimeSpan -Hours 1) -RepetitionDuration (New-TimeSpan -Days 3650)))
+$updateUser = [Security.Principal.WindowsIdentity]::GetCurrent().Name
+if ($Update -and $oldUpdateTask -and $oldUpdateTask.Principal.UserId) { $updateUser = $oldUpdateTask.Principal.UserId }
+$updatePrincipal = New-ScheduledTaskPrincipal -UserId $updateUser -LogonType Interactive -RunLevel Limited
 Register-ScheduledTask -TaskName 'Astrub Companion Update' -Action $updateAction -Trigger $updateTriggers -Principal $updatePrincipal -Force | Out-Null
-Start-ScheduledTask -TaskName 'Astrub Companion Update'
+if (-not $Update) { Start-ScheduledTask -TaskName 'Astrub Companion Update' }
 
-[System.Windows.Forms.MessageBox]::Show("Installation terminée pour $($selected.name) (ID $($selected.id)).`n`nAstrub Companion fonctionne maintenant en arrière-plan.", 'Astrub Companion', 'OK', 'Information') | Out-Null
+if (-not $Update) {
+    [System.Windows.Forms.MessageBox]::Show("Installation terminée pour $($selected.name) (ID $($selected.id)).`n`nAstrub Companion fonctionne maintenant en arrière-plan.", 'Astrub Companion', 'OK', 'Information') | Out-Null
+}

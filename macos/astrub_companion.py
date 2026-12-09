@@ -611,7 +611,7 @@ class Companion:
                 method="POST",
                 headers={
                     "Content-Type": "application/json",
-                    "User-Agent": "Astrub-Companion-macOS/1.2.3",
+                    "User-Agent": "Astrub-Companion-macOS/1.2.4",
                 },
             )
             try:

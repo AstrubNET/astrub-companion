@@ -67,10 +67,10 @@ Le service démarre ensuite automatiquement avec le Mac. Consultez [la documenta
 
 ## Mises à jour
 
-Astrub Companion vérifie uniquement la dernière release stable publiée sur le dépôt officiel GitHub. Lorsqu'une version plus récente est disponible, une notification native propose d'ouvrir sa page de téléchargement : aucune archive provenant d'un autre domaine n'est utilisée et aucune mise à jour n'est installée silencieusement avec des privilèges administrateur.
+Astrub Companion vérifie uniquement la dernière release stable publiée sur le dépôt officiel GitHub. Lorsqu'une version plus récente est disponible, une confirmation permet de la télécharger et de l'installer directement. L'archive officielle est vérifiée par son empreinte SHA-256 avant l'installation ; macOS ou Windows demande ensuite l'autorisation administrateur. Le serveur, l'identifiant d'installation et les réglages existants sont conservés.
 
-- **Windows** : vérification à l'ouverture de session et chaque jour ;
-- **macOS** : vérification à l'ouverture de session puis toutes les six heures ;
+- **Windows** : vérification à l'ouverture de session puis toutes les heures ;
+- **macOS** : vérification à l'ouverture de session puis toutes les heures ;
 - une commande **RechercherUneMiseAJour** est également fournie sur les deux plateformes.
 
 ## FAQ

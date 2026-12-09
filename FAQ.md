@@ -58,7 +58,7 @@ Npcap et `tcpdump` sont des outils de capture généraux, mais Astrub Companion 
 
 ## Quelles sont les limites de la détection ?
 
-Seuls les lots ×1 et les événements HDV connus sont pris en charge. L'ouverture d'une catégorie ne donne pas automatiquement tous ses prix. La détection peut cesser de fonctionner si Ankama modifie son protocole, son format de messages ou son port réseau.
+Seuls les lots ×1, ×10, ×100 et ×1000 présents dans les réponses et les événements HDV connus sont pris en charge. L'ouverture d'une catégorie ne donne pas automatiquement tous ses prix. La détection peut cesser de fonctionner si Ankama modifie son protocole, son format de messages ou son port réseau.
 
 ## Que se passe-t-il si Astrub.net est indisponible ?
 
@@ -70,7 +70,7 @@ Chaque archive contient des commandes **Pause**, **Reprendre**, **Statut** et **
 
 ## Comment suis-je averti d'une nouvelle version ?
 
-À partir de la version 1.1.3, le Companion consulte périodiquement la dernière release stable du dépôt officiel. Une notification native propose d'ouvrir la page GitHub lorsque sa version est plus récente. Aucune mise à jour n'est installée silencieusement : l'utilisateur conserve la maîtrise d'un logiciel fonctionnant avec des droits de capture réseau.
+À partir de la version 1.2.4, le Companion consulte la dernière release stable du dépôt officiel à l'ouverture de session puis toutes les heures. Si une version plus récente existe, il demande confirmation, télécharge et vérifie l'archive officielle, puis lance l'installation après l'autorisation administrateur du système. La mise à jour n'est jamais installée sans ces validations.
 
 ## Puis-je vérifier ce qui est envoyé à l'API ?
 
