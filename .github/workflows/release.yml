@@ -42,7 +42,8 @@ jobs:
           name: windows
           path: Astrub-Companion-Windows.zip
   macos:
-    runs-on: macos-latest
+    # L'archive macOS contient des scripts et des sources, sans binaire natif.
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-python@v6
