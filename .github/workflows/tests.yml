@@ -23,7 +23,12 @@ jobs:
             $tokens = $null
             $errors = $null
             [System.Management.Automation.Language.Parser]::ParseFile((Resolve-Path $file), [ref]$tokens, [ref]$errors) | Out-Null
-            if ($errors.Count -gt 0) { $errors | Out-String | Write-Error; exit 1 }
+            if ($errors.Count -gt 0) {
+              foreach ($parseError in $errors) {
+                Write-Host "${file}:$($parseError.Extent.StartLineNumber): $($parseError.Message)"
+              }
+              exit 1
+            }
           }
           $hourly = New-ScheduledTaskTrigger -Once -At (Get-Date).AddHours(1) -RepetitionInterval (New-TimeSpan -Hours 1) -RepetitionDuration (New-TimeSpan -Days 3650)
           if ($hourly.Repetition.Interval -ne 'PT1H') { throw 'La vérification Windows n’est pas horaire.' }
