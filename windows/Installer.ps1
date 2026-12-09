@@ -104,7 +104,7 @@ $selected = $servers[$combo.SelectedIndex]
 $installDir = Join-Path $env:ProgramData 'Astrub Companion'
 $configPath = Join-Path $installDir 'config.json'
 if ($Update -and -not (Test-Path $configPath)) {
-    Show-Error 'Configuration existante introuvable. Relance l’installation complète.'
+    Show-Error "Configuration existante introuvable. Relance l'installation complète."
     exit 1
 }
 $oldUpdateTask = Get-ScheduledTask -TaskName 'Astrub Companion Update' -ErrorAction SilentlyContinue
@@ -116,7 +116,7 @@ if ($oldCompanionTask) {
         Start-Sleep -Milliseconds 500
     }
     if ((Get-ScheduledTask -TaskName 'Astrub Companion').State -eq 'Running') {
-        Show-Error 'Impossible d’arrêter le collecteur avant la mise à jour.'
+        Show-Error "Impossible d'arrêter le collecteur avant la mise à jour."
         exit 1
     }
 }
